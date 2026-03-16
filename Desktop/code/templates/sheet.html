@@ -1,0 +1,101 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Btree Sheets</title>
+
+<link rel="stylesheet"
+href="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.css">
+
+<script src="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.js"></script>
+
+<style>
+
+body{
+font-family: Arial;
+margin:40px;
+}
+
+#sheet{
+width:900px;
+margin-top:20px;
+}
+
+button{
+margin-top:15px;
+padding:8px 15px;
+background:#2c7be5;
+color:white;
+border:none;
+border-radius:4px;
+cursor:pointer;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>Btree Sheets</h2>
+
+<div id="sheet"></div>
+
+<button onclick="downloadSheet()">Download Excel</button>
+
+<script>
+
+const container = document.getElementById('sheet');
+
+const hot = new Handsontable(container, {
+
+data: Handsontable.helper.createSpreadsheetData(20,10),
+
+rowHeaders:true,
+colHeaders:true,
+
+stretchH:'all',
+
+licenseKey:'non-commercial-and-evaluation'
+
+});
+
+function downloadSheet(){
+
+const data = hot.getData();
+
+fetch("/download/",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({data:data})
+
+})
+.then(response => response.blob())
+.then(blob => {
+
+const url = window.URL.createObjectURL(blob);
+
+const a = document.createElement("a");
+
+a.href = url;
+a.download = "BtreeSheet.xlsx";
+
+document.body.appendChild(a);
+a.click();
+a.remove();
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
