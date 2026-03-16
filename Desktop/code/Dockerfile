@@ -6,6 +6,8 @@ COPY . .
 
 RUN pip install --no-cache-dir -r requirements.txt
 
+RUN python manage.py collectstatic --noinput || true
+
 EXPOSE 8000
 
 CMD sh -c "python manage.py migrate && python create_default_user.py && python manage.py runserver 0.0.0.0:8000"
